@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sark - Customer Satisfaction</title>
+
+    <!-- Tailwind CSS CDN ஐ இணைக்கிறது -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* முழு பக்கத்திற்கான டார்க் தீம் ஸ்டைலிங் */
+        body {
+            font-family: 'Inter', sans-serif; /* Inter எழுத்துரு பயன்படுத்தப்படுகிறது */
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            background-color: #0d1117; /* அடர் பின்னணி நிறம் */
+            color: #c9d1d9; /* வெளிர் எழுத்து நிறம் */
+        }
+
+        /* டாஷ்போர்டு மாதிரியின் எல்லை ஸ்டைலிங் */
+        .dashboard-mockup {
+            border: 1px solid #2f363d; /* அடர் நிற எல்லை */
+        }
+
+        /* டாஷ்போர்டு மாதிரியின் பக்கப் பட்டிக்கான ஃப்ளெக்ஸ்பாக்ஸ் அமைப்பு */
+        .dashboard-mockup .sidebar {
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* முக்கிய உள்ளடக்கப் பகுதிக்கு கிடைக்கும் இடத்தை எடுக்கிறது */
+        .dashboard-mockup .main-content {
+            flex-grow: 1;
+        }
+
+        /* டாஷ்போர்டு மற்றும் டெஸ்டிமோனியல் உள்ள குறிப்பிட்ட கூறுகளின் பின்னணி நிறத்தை மாற்றுகிறது */
+        /* .dashboard-mockup .main-content .w-12.h-12, */ /* Removed as we are adding images */
+        .testimonial .h-16.w-16,
+        .dashboard-mockup .main-content .h-8.w-8.bg-gray-300 {
+            background-color: #4a5568; /* இந்த கூறுகளுக்கான சற்று அடர் சாம்பல் நிறம் */
+        }
+
+        /* Additional styles for sections to match the images */
+        .dark-section {
+            background-color: #161b22; /* A slightly lighter dark background */
+        }
+
+        .light-section {
+            background-color: #f6f8fa; /* A very light background */
+            color: #24292f; /* Darker text for light background */
+        }
+
+        .dashboard-table-header {
+            background-color: #f0f2f5;
+        }
+
+        .dashboard-table-row:nth-child(even) {
+            background-color: #fafafa;
+        }
+        .dashboard-table-row:nth-child(odd) {
+            background-color: #ffffff;
+        }
+        .dashboard-table-row {
+            border-bottom: 1px solid #edf2f7;
+        }
+        .dashboard-table-row:last-child {
+            border-bottom: none;
+        }
+        .dark-bg-dashboard-card {
+            background-color: #22272e;
+            color: #c9d1d9;
+        }
+        .dark-bg-dashboard-card .text-gray-400 {
+            color: #8b949e;
+        }
+        .dark-bg-dashboard-card .text-blue-600 {
+            color: #58a6ff;
+        }
+        .dark-bg-dashboard-card .text-green-500 {
+            color: #56d364;
+        }
+        .dark-bg-dashboard-card .text-red-500 {
+            color: #f85149;
+        }
+        .dark-bg-dashboard-card .h-8.w-8.bg-gray-300 {
+            background-color: #30363d;
+        }
+        .dark-bg-dashboard-card .h-8.w-8.bg-blue-600 {
+            background-color: #58a6ff;
+        }
+        .dark-bg-dashboard-card .border-gray-300 {
+            border-color: #30363d;
+        }
+        .dark-bg-dashboard-card input {
+            background-color: #0d1117;
+            color: #c9d1d9;
+        }
+
+        /* --- Custom Animations --- */
+
+        /* Fade In Up animation for sections and hero content */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scale In animation for cards/mockups */
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Pulse for specific elements, e.g., notification dot */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Apply animations */
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .animate-scaleIn {
+            animation: scaleIn 0.6s ease-out forwards;
+        }
+
+        .animate-pulse {
+            animation: pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+
+        /* Staggered animation for list items or grid items */
+        .staggered-item {
+            opacity: 0; /* Initially hidden */
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        /* Delay for staggered items */
+        .staggered-item:nth-child(1) { animation-delay: 0.1s; }
+        .staggered-item:nth-child(2) { animation-delay: 0.2s; }
+        .staggered-item:nth-child(3) { animation-delay: 0.3s; }
+        .staggered-item:nth-child(4) { animation-delay: 0.4s; }
+        .staggered-item:nth-child(5) { animation-delay: 0.5s; }
+        .staggered-item:nth-child(6) { animation-delay: 0.6s; }
+        .staggered-item:nth-child(7) { animation-delay: 0.7s; }
+        .staggered-item:nth-child(8) { animation-delay: 0.8s; }
+        .staggered-item:nth-child(9) { animation-delay: 0.9s; }
+        .staggered-item:nth-child(10) { animation-delay: 1.0s; }
+        /* Add more as needed for longer lists */
+    </style>
+</head>
+<body class="bg-black text-white font-sans">
+
+    <!-- தலைப்புப் பகுதி -->
+    <header class="flex justify-between items-center p-6 bg-black rounded-b-xl shadow-lg">
+        <div class="logo text-2xl font-bold rounded-md animate-fadeInUp" style="animation-delay: 0.1s;">Sark</div>
+        <nav class="hidden md:flex space-x-6 text-gray-400">
+            <a href="#" class="hover:text-white transition duration-300 ease-in-out animate-fadeInUp" style="animation-delay: 0.2s;">Features</a>
+            <a href="#" class="hover:text-white transition duration-300 ease-in-out animate-fadeInUp" style="animation-delay: 0.3s;">Solutions</a>
+            <a href="#" class="hover:text-white transition duration-300 ease-in-out animate-fadeInUp" style="animation-delay: 0.4s;">Resources</a>
+            <a href="#" class="hover:text-white transition duration-300 ease-in-out animate-fadeInUp" style="animation-delay: 0.5s;">Pricing</a>
+        </nav>
+        <button class="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition duration-300 ease-in-out animate-fadeInUp" style="animation-delay: 0.6s;">Get Started Free</button>
+    </header>
+
+    <!-- ஹீரோ பகுதி -->
+    <section class="text-center pt-0 pb-0 bg-black"> <!-- மேலே உள்ள இடத்தைக் குறைக்க pt-0 மற்றும் pb-0 ஆக மாற்றப்பட்டது -->
+        <h1 class="text-5xl font-bold mb-4 leading-tight animate-fadeInUp" style="animation-delay: 0.7s;">Easy way to achieve <br> customer satisfaction</h1>
+        <p class="text-gray-400 max-w-2xl mx-auto text-lg animate-fadeInUp" style="animation-delay: 0.8s;">Providing all customer service within one software. Our landing page template works on all devices and we have completely redesigned the project management experience.</p>
+        <div class="flex justify-center items-center space-x-4 mt-8">
+            <button class="bg-blue-600 text-white px-8 py-3 rounded-md hover:bg-blue-500 transition duration-300 ease-in-out transform hover:scale-105 animate-fadeInUp" style="animation-delay: 0.9s;">Let's get started</button>
+            <button class="flex items-center space-x-2 text-white hover:text-blue-400 transition duration-300 ease-in-out animate-fadeInUp" style="animation-delay: 1.0s;">
+                <!-- ப்ளே பட்டன் SVG ஐகான் -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.26a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Watch our video</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- டாஷ்போர்டு மாதிரிப் பகுதி (Sark) - Hero பகுதிக்கு கீழே உள்ள முதல் படம் -->
+    <section class="bg-black text-white pt-16 pb-20 animate-fadeInUp">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between space-y-8 md:space-y-0 md:space-x-12">
+            <div class="md:w-1/2 text-center md:text-left">
+                <h2 class="text-4xl lg:text-5xl font-bold mb-4 leading-tight">Effectively track real-time and updates from team management</h2>
+                <p class="text-gray-400 text-lg mb-8">Designed with a simple, user-friendly interface. nTask is a 7-in-1 project management tool that is ideal for both small and large teams. You can create multiple workspaces.</p>
+                <div class="flex flex-wrap justify-center md:justify-start gap-8 text-xl font-bold">
+                    <div class="staggered-item">
+                        <span class="text-blue-500 text-4xl">12K+</span>
+                        <p class="text-gray-400 text-sm mt-1">Project Created</p>
+                    </div>
+                    <div class="staggered-item">
+                        <span class="text-blue-500 text-4xl">1947</span>
+                        <p class="text-gray-400 text-sm mt-1">Agencies Joined</p>
+                    </div>
+                </div>
+            </div>
+            <div class="md:w-1/2 relative flex justify-center items-center animate-scaleIn">
+                <!-- Mockup Image - replace with actual image later -->
+                <div class="relative w-full max-w-lg">
+                    <div class="absolute inset-0 bg-gradient-to-br from-blue-500 to-purple-600 opacity-20 blur-xl rounded-xl"></div>
+                    <div class="bg-gray-900 rounded-xl p-4 shadow-lg relative z-10 dark-bg-dashboard-card">
+                        <!-- Top Bar with "Select team members" -->
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2 p-2 bg-gray-800 rounded-md border border-gray-700">
+                                <span class="text-sm text-gray-400">Select team members</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                            </div>
+                            <!-- Added a placeholder image for user icon -->
+                            <img src="https://placehold.co/24x24/4A5568/FFFFFF?text=P" alt="User Avatar" class="h-6 w-6 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/24x24/4A5568/FFFFFF?text=U';">
+                        </div>
+
+                        <!-- Search and User List -->
+                        <div class="mb-4">
+                            <div class="flex items-center space-x-2 p-2 bg-gray-800 rounded-md border border-gray-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                                <input type="text" placeholder="Search" class="bg-transparent outline-none w-full text-gray-300" />
+                            </div>
+                            <div class="mt-4 space-y-3">
+                                <div class="flex items-center space-x-3 staggered-item">
+                                    <img src="https://placehold.co/32x32/EC4899/FFFFFF?text=A" alt="Angela Smith Avatar" class="h-8 w-8 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/32x32/CCCCCC/333333?text=U';">
+                                    <span class="text-gray-300">Angela Smith</span>
+                                </div>
+                                <div class="flex items-center space-x-3 bg-blue-700 bg-opacity-30 rounded-md p-2 staggered-item">
+                                    <img src="https://placehold.co/32x32/34D399/FFFFFF?text=K" alt="Karen William Avatar" class="h-8 w-8 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/32x32/CCCCCC/333333?text=U';">
+                                    <span class="text-white">Karen William</span>
+                                </div>
+                                <div class="flex items-center space-x-3 staggered-item">
+                                    <img src="https://placehold.co/32x32/A78BFA/FFFFFF?text=S" alt="Samantha William Avatar" class="h-8 w-8 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/32x32/CCCCCC/333333?text=U';">
+                                    <span class="text-gray-300">Samantha William</span>
+                                </div>
+                                <div class="flex items-center space-x-3 staggered-item">
+                                    <img src="https://placehold.co/32x32/FBBF24/FFFFFF?text=A" alt="Andy Hope Avatar" class="h-8 w-8 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/32x32/CCCCCC/333333?text=U';">
+                                    <span class="text-gray-300">Andy Hope</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Konsep design homepage card -->
+                        <div class="bg-gray-800 rounded-xl p-4 shadow-md mt-6 animate-fadeInUp" style="animation-delay: 1.2s;">
+                            <h3 class="text-md font-semibold text-gray-200 mb-2">Konsep design homepage</h3>
+                            <p class="text-gray-400 text-xs mb-3">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam</p>
+                            <div class="flex items-center justify-between text-sm text-gray-400 mb-2">
+                                <span>Project Progress</span>
+                                <span>32%</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2.5 mb-3">
+                                <div class="bg-blue-600 h-2.5 rounded-full" style="width: 32%"></div>
+                            </div>
+                            <div class="flex items-center -space-x-2">
+                                <img src="https://placehold.co/24x24/60A5FA/FFFFFF?text=1" alt="Avatar 1" class="h-6 w-6 rounded-full border-2 border-gray-800" onerror="this.onerror=null;this.src='https://placehold.co/24x24/CCCCCC/333333?text=U';">
+                                <img src="https://placehold.co/24x24/EF4444/FFFFFF?text=2" alt="Avatar 2" class="h-6 w-6 rounded-full border-2 border-gray-800" onerror="this.onerror=null;this.src='https://placehold.co/24x24/CCCCCC/333333?text=U';">
+                                <img src="https://placehold.co/24x24/22C55E/FFFFFF?text=3" alt="Avatar 3" class="h-6 w-6 rounded-full border-2 border-gray-800" onerror="this.onerror=null;this.src='https://placehold.co/24x24/CCCCCC/333333?text=U';">
+                                <span class="text-gray-400 text-sm ml-2">+15 people</span>
+                            </div>
+                        </div>
+
+                        <!-- Task Progress Card (positioned absolutely for visual effect) -->
+                        <div class="absolute top-8 right-8 bg-gray-800 rounded-xl p-4 shadow-md w-48 hidden md:block animate-scaleIn" style="animation-delay: 1.4s;">
+                            <h3 class="text-md font-semibold text-gray-200 mb-2">Task Progress</h3>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between text-sm text-gray-400">
+                                    <span>Copywriting</span>
+                                    <span>8/10</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-1.5">
+                                    <div class="bg-blue-600 h-1.5 rounded-full" style="width: 80%"></div>
+                                </div>
+                                <div class="flex items-center justify-between text-sm text-gray-400 mt-2">
+                                    <span>Illustrations</span>
+                                    <span>6/10</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-1.5">
+                                    <div class="bg-green-600 h-1.5 rounded-full" style="width: 60%"></div>
+                                </div>
+                                <div class="flex items-center justify-between text-sm text-gray-400 mt-2">
+                                    <span>UI Design</span>
+                                    <span>2/7</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-1.5">
+                                    <div class="bg-purple-600 h-1.5 rounded-full" style="width: 28%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- டாஷ்போர்டு மாதிரிப் பகுதி (Mixland) -->
+    <section class="bg-white light-section text-black pt-16 md:pt-16 pb-20 animate-fadeInUp"> <!-- படத்திற்கு ஏற்ப மேலே உள்ள இடைவெளியைக் குறைக்க pt-0 மற்றும் md:pt-0 ஆக மாற்றப்பட்டது -->
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-center text-4xl font-bold mb-4">Mixland helps you build beautiful website</h2>
+            <p class="text-center text-gray-500 mb-12">130+ HANDCODED BLOCKS</p>
+            <div class="flex flex-col md:flex-row items-center justify-between space-y-8 md:space-y-0 md:space-x-12">
+                <div class="md:w-1/2 space-y-8">
+                    <div class="flex items-center p-4 bg-gray-100 rounded-lg shadow-sm staggered-item">
+                        <div class="h-12 w-12 bg-red-100 flex items-center justify-center rounded-md mr-4 flex-shrink-0">
+                            <svg class="h-6 w-6 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM13 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2h-2zM13 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2h-2z"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Simply Copy & Paste</h3>
+                            <p class="text-gray-500 text-sm">Many desktop publishing packages and web page editors now use for them.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center p-4 bg-gray-100 rounded-lg shadow-sm staggered-item">
+                        <div class="h-12 w-12 bg-green-100 flex items-center justify-center rounded-md mr-4 flex-shrink-0">
+                            <svg class="h-6 w-6 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-1-11a1 1 0 10-2 0 1 1 0 002 0zm1 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Easy to Customize</h3>
+                            <p class="text-gray-500 text-sm">Many desktop publishing packages and web page editors now use for them.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center p-4 bg-gray-100 rounded-lg shadow-sm staggered-item">
+                        <div class="h-12 w-12 bg-blue-100 flex items-center justify-center rounded-md mr-4 flex-shrink-0">
+                            <svg class="h-6 w-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm-2.707 5.707a1 1 0 00-1.414 1.414L8.586 12l-2.293 2.293a1 1 0 101.414 1.414L10 13.414l2.293 2.293a1 1 0 001.414-1.414L11.414 12l2.293-2.293a1 1 0 00-1.414-1.414L10 10.586 7.707 8.293z"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Made with TailwindCSS</h3>
+                            <p class="text-gray-500 text-sm">Many desktop publishing packages and web page editors now use for them.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:w-1/2 relative flex justify-center items-center p-4 bg-gray-900 rounded-xl shadow-2xl overflow-hidden animate-scaleIn">
+                    <!-- This section is designed to mimic the dashboard table -->
+                    <div class="w-full text-black">
+                        <div class="flex justify-between items-center bg-gray-100 p-3 rounded-t-lg font-bold text-sm border-b border-gray-200">
+                            <span class="w-1/4">Name</span>
+                            <span class="w-1/4">Email</span>
+                            <span class="w-1/4 text-center">Date</span>
+                            <span class="w-1/4 text-center">Status</span>
+                        </div>
+                        <div class="space-y-1">
+                            <!-- Row 1 -->
+                            <div class="flex items-center bg-white p-3 text-sm border-b border-gray-200 staggered-item" style="animation-delay: 1.0s;">
+                                <div class="w-1/4 flex items-center">
+                                    <img src="https://placehold.co/24x24/4A5568/FFFFFF?text=D" alt="Devon Lane Avatar" class="h-6 w-6 rounded-full mr-2" onerror="this.onerror=null;this.src='https://placehold.co/24x24/CCCCCC/333333?text=U';">
+                                    <span class="text-gray-800">Devon Lane</span>
+                                </div>
+                                <span class="w-1/4 text-gray-600">devaon@example.com</span>
+                                <span class="w-1/4 text-center text-gray-600">19.09.2020</span>
+                                <span class="w-1/4 text-center">
+                                    <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">Active</span>
+                                </span>
+                            </div>
+                            <!-- Row 2 -->
+                            <div class="flex items-center bg-white p-3 text-sm border-b border-gray-200 staggered-item" style="animation-delay: 1.1s;">
+                                <div class="w-1/4 flex items-center">
+                                    <img src="https://placehold.co/24x24/4A5568/FFFFFF?text=L" alt="Lindsay Walter Avatar" class="h-6 w-6 rounded-full mr-2" onerror="this.onerror=null;this.src='https://placehold.co/24x24/CCCCCC/333333?text=U';">
+                                    <span class="text-gray-800">Lindsay Walter</span>
+                                </div>
+                                <span class="w-1/4 text-gray-600">lindsay@example.com</span>
+                                <span class="w-1/4 text-center text-gray-600">01.10.2020</span>
+                                <span class="w-1/4 text-center">
+                                    <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Pending</span>
+                                </span>
+                            </div>
+                             <!-- Row 3 -->
+                             <div class="flex items-center bg-white p-3 text-sm border-b border-gray-200 staggered-item" style="animation-delay: 1.2s;">
+                                <div class="w-1/4 flex items-center">
+                                    <img src="https://placehold.co/24x24/4A5568/FFFFFF?text=G" alt="George Felix Avatar" class="h-6 w-6 rounded-full mr-2" onerror="this.onerror=null;this.src='https://placehold.co/24x24/CCCCCC/333333?text=U';">
+                                    <span class="text-gray-800">George Felix</span>
+                                </div>
+                                <span class="w-1/4 text-gray-600">george@example.com</span>
+                                <span class="w-1/4 text-center text-gray-600">22.11.2020</span>
+                                <span class="w-1/4 text-center">
+                                    <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">Active</span>
+                                </span>
+                            </div>
+                            <!-- Row 4 -->
+                            <div class="flex items-center bg-white p-3 text-sm border-b border-gray-200 staggered-item" style="animation-delay: 1.3s;">
+                                <div class="w-1/4 flex items-center">
+                                    <img src="https://placehold.co/24x24/4A5568/FFFFFF?text=R" alt="Rebecca Moore Avatar" class="h-6 w-6 rounded-full mr-2" onerror="this.onerror=null;this.src='https://placehold.co/24x24/CCCCCC/333333?text=U';">
+                                    <span class="text-gray-800">Rebecca Moore</span>
+                                </div>
+                                <span class="w-1/4 text-gray-600">rebecca@example.com</span>
+                                <span class="w-1/4 text-center text-gray-600">16.12.2020</span>
+                                <span class="w-1/4 text-center">
+                                    <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Pending</span>
+                                </span>
+                            </div>
+                            <!-- Row 5 -->
+                            <div class="flex items-center bg-white p-3 text-sm border-b border-gray-200 staggered-item" style="animation-delay: 1.4s;">
+                                <div class="w-1/4 flex items-center">
+                                    <img src="https://placehold.co/24x24/4A5568/FFFFFF?text=J" alt="Jane Doe Avatar" class="h-6 w-6 rounded-full mr-2" onerror="this.onerror=null;this.src='https://placehold.co/24x24/CCCCCC/333333?text=U';">
+                                    <span class="text-gray-800">Jane Doe</span>
+                                </div>
+                                <span class="w-1/4 text-gray-600">jane.doe@example.com</span>
+                                <span class="w-1/4 text-center text-gray-600">16.03.2021</span>
+                                <span class="w-1/4 text-center">
+                                    <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">Active</span>
+                                </span>
+                            </div>
+                            <!-- Row 6 -->
+                            <div class="flex items-center bg-white p-3 text-sm staggered-item" style="animation-delay: 1.5s;">
+                                <div class="w-1/4 flex items-center">
+                                    <img src="https://placehold.co/24x24/4A5568/FFFFFF?text=J" alt="Jacob Jones Avatar" class="h-6 w-6 rounded-full mr-2" onerror="this.onerror=null;this.src='https://placehold.co/24x24/CCCCCC/333333?text=U';">
+                                    <span class="text-gray-800">Jacob Jones</span>
+                                </div>
+                                <span class="w-1/4 text-gray-600">jacob@example.com</span>
+                                <span class="w-1/4 text-center text-gray-600">04.11.2019</span>
+                                <span class="w-1/4 text-center">
+                                    <span class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs">Inactive</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- புதிய பகுதி: Top Customers / Managing & Selling Digital Products -->
+    <section class="py-20 bg-white light-section text-black animate-fadeInUp">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between space-y-8 md:space-y-0 md:space-x-12">
+            <div class="md:w-1/2 flex flex-col items-center md:items-start">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Top Customers</h3>
+                <div class="bg-gray-100 rounded-xl p-6 shadow-md w-full max-w-sm animate-scaleIn">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between staggered-item">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://placehold.co/40x40/4A5568/FFFFFF?text=DR" alt="Darlene Robertson Avatar" class="h-10 w-10 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/40x40/CCCCCC/333333?text=U';">
+                                <span class="text-gray-800">Darlene Robertson</span>
+                            </div>
+                            <span class="text-gray-600 font-semibold">£105,483</span>
+                        </div>
+                        <div class="flex items-center justify-between staggered-item">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://placehold.co/40x40/4A5568/FFFFFF?text=JC" alt="Jane Cooper Avatar" class="h-10 w-10 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/40x40/CCCCCC/333333?text=U';">
+                                <span class="text-gray-800">Jane Cooper</span>
+                            </div>
+                            <span class="text-gray-600 font-semibold">£16,788</span>
+                        </div>
+                        <div class="flex items-center justify-between staggered-item">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://placehold.co/40x40/4A5568/FFFFFF?text=RR" alt="Ronald Richards Avatar" class="h-10 w-10 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/40x40/CCCCCC/333333?text=U';">
+                                <span class="text-gray-800">Ronald Richards</span>
+                            </div>
+                            <span class="text-gray-600 font-semibold">£1,004</span>
+                        </div>
+                        <div class="flex items-center justify-between staggered-item">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://placehold.co/40x40/4A5568/FFFFFF?text=EH" alt="Esther Howard Avatar" class="h-10 w-10 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/40x40/CCCCCC/333333?text=U';">
+                                <span class="text-gray-800">Esther Howard</span>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-gray-800">520 <span class="text-green-500 text-sm">+12%</span></div>
+                                <p class="text-gray-500 text-xs text-right">Total Invoice</p>
+                                <!-- Placeholder for the bar graph image -->
+                                <img src="https://placehold.co/60x30/BEE3F8/2B6CB0?text=Graph" alt="Invoice Graph" class="mt-2" onerror="this.onerror=null;this.src='https://placehold.co/60x30/CCCCCC/333333?text=Graph';">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between staggered-item">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://placehold.co/40x40/4A5568/FFFFFF?text=CF" alt="Cody Fisher Avatar" class="h-10 w-10 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/40x40/CCCCCC/333333?text=U';">
+                                <span class="text-gray-800">Cody Fisher</span>
+                            </div>
+                            <span class="text-gray-600 font-semibold">£1,004</span>
+                        </div>
+                        <div class="flex items-center justify-between staggered-item">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://placehold.co/40x40/4A5568/FFFFFF?text=TW" alt="Theresa Webb Avatar" class="h-10 w-10 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/40x40/CCCCCC/333333?text=U';">
+                                <span class="text-gray-800">Theresa Webb</span>
+                            </div>
+                            <span class="text-gray-600 font-semibold">£1,004</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="md:w-1/2 text-center md:text-left">
+                <h2 class="text-4xl lg:text-5xl font-bold mb-4 leading-tight">Managing & selling digital products is now easier.</h2>
+                <p class="text-gray-500 text-lg">Digital products are where it's at! There are so many benefits to selling digital products. It's easy to get started and they can be extremely profitable with smart entrepreneurs and creatives.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- அம்சங்கள் பகுதி (இது ஏற்கனவே உங்கள் குறியீட்டில் இருந்தது, ஆனால் தலைப்புக்கு கீழே உள்ள இடைவெளியை சரிசெய்துள்ளேன்) -->
+    <section class="py-20 bg-white text-black text-center animate-fadeInUp">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-6 rounded-lg shadow-sm staggered-item">
+                    <div class="h-12 w-12 mx-auto bg-blue-100 mb-4 flex items-center justify-center rounded-md">
+                        <svg class="h-6 w-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM13 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2h-2zM13 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2h-2z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-800">Multiple Modern Layouts</h3>
+                    <p class="text-gray-500">With lots of unique blocks, you can easily build a page without coding. Build your next landing page quickly.</p>
+                </div>
+                <div class="p-6 rounded-lg shadow-sm staggered-item">
+                    <div class="h-12 w-12 mx-auto bg-yellow-100 mb-4 flex items-center justify-center rounded-md">
+                        <svg class="h-6 w-6 text-yellow-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm-2.707 5.707a1 1 0 00-1.414 1.414L8.586 12l-2.293 2.293a1 1 0 101.414 1.414L10 13.414l2.293 2.293a1 1 0 001.414-1.414L11.414 12l2.293-2.293a1 1 0 00-1.414-1.414L10 10.586 7.707 8.293z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-800">Built with TailwindCSS</h3>
+                    <p class="text-gray-500">With lots of unique blocks, you can easily build a page without coding. Build your next landing page quickly.</p>
+                </div>
+                <div class="p-6 rounded-lg shadow-sm staggered-item">
+                    <div class="h-12 w-12 mx-auto bg-green-100 mb-4 flex items-center justify-center rounded-md">
+                        <svg class="h-6 w-6 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-1-11a1 1 0 10-2 0 1 1 0 002 0zm1 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-800">Fully Responsive</h3>
+                    <p class="text-gray-500">With lots of unique blocks, you can easily build a page without coding. Build your next landing page quickly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- விலை நிர்ணயப் பகுதி -->
+    <section class="py-20 bg-gray-100 text-black text-center animate-fadeInUp">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-4xl font-bold mb-4">Pricing & Plans</h2>
+            <p class="text-gray-500 max-w-2xl mx-auto mb-10">Both a free trial and a free set of features for anyone who wants to use them. The more orders your company</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-lg shadow-lg hover:shadow-xl transition duration-300 ease-in-out animate-scaleIn staggered-item">
+                    <h4 class="text-xl font-semibold mb-2">BASIC</h4>
+                    <div class="text-4xl font-bold mb-6">$29</div>
+                    <ul class="text-gray-600 mb-6 space-y-2">
+                        <li>1 Graphic Design Module</li>
+                        <li>1 Front-end Module</li>
+                        <li><span class="text-gray-400 line-through">2 Marketing Module</span></li>
+                        <li><span class="text-gray-400 line-through">30 Minutes Mentor Class</span></li>
+                    </ul>
+                    <button class="border border-blue-600 text-blue-600 px-6 py-2 rounded-md hover:bg-blue-600 hover:text-white transition duration-300 ease-in-out transform hover:scale-105">Start 14 Days Free Trial</button>
+                </div>
+
+                <div class="bg-blue-600 text-white p-8 rounded-lg shadow-lg transform scale-105 animate-scaleIn staggered-item" style="animation-delay: 0.2s;">
+                    <h4 class="text-xl font-semibold mb-2">STANDARD</h4>
+                    <div class="text-4xl font-bold mb-6">$69</div>
+                    <ul class="mb-6 space-y-2">
+                        <li>1 Graphic Design Module</li>
+                        <li>1 Front-end Module</li>
+                        <li>2 Marketing Module</li>
+                        <li>30 Minutes Mentor Class</li>
+                    </ul>
+                    <button class="bg-white text-blue-600 px-6 py-2 rounded-md hover:bg-gray-200 transition duration-300 ease-in-out transform hover:scale-105">Start 14 Days Free Trial</button>
+                </div>
+
+                <div class="bg-white p-8 rounded-lg shadow-lg hover:shadow-xl transition duration-300 ease-in-out animate-scaleIn staggered-item" style="animation-delay: 0.4s;">
+                    <h4 class="text-xl font-semibold mb-2">PREMIUM</h4>
+                    <div class="text-4xl font-bold mb-6">$99</div>
+                    <ul class="text-gray-600 mb-6 space-y-2">
+                        <li>All Modules</li>
+                        <li>1 Hour Mentor Class</li>
+                        <li><span class="text-gray-400 line-through">Exclusive access</span></li>
+                    </ul>
+                    <button class="border border-blue-600 text-blue-600 px-6 py-2 rounded-md hover:bg-blue-600 hover:text-white transition duration-300 ease-in-out transform hover:scale-105">Start 14 Days Free Trial</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- டெஸ்டிமோனியல் பகுதி -->
+    <section class="py-20 bg-white text-black animate-fadeInUp">
+        <div class="max-w-4xl mx-auto text-center px-4">
+            <div class="flex flex-col md:flex-row items-center justify-center mb-6">
+                <!-- பயனர் அவதாரத்திற்கான இடம் -->
+                <img src="https://placehold.co/64x64/4A5568/FFFFFF?text=JT" alt="Jonathan Taylor Avatar" class="h-16 w-16 rounded-full mr-0 md:mr-4 mb-4 md:mb-0 flex-shrink-0 animate-pulse" onerror="this.onerror=null;this.src='https://placehold.co/64x64/CCCCCC/333333?text=U';">
+                <p class="text-xl italic max-w-xl text-gray-700">"OMG! I cannot believe that I have got a brand new landing page after getting Omega. It was super easy to edit and publish."</p>
+            </div>
+            <p class="font-bold text-lg text-gray-800">- Jonathan Taylor</p>
+        </div>
+    </section>
+
+    <!-- அழைப்பு செயல் பகுதி -->
+    <section class="bg-blue-600 text-white py-20 rounded-t-xl animate-fadeInUp">
+        <div class="max-w-4xl mx-auto text-center px-4">
+            <h2 class="text-4xl font-bold mb-4 leading-tight">Start learning new things <br>& build your skills today</h2>
+            <p class="text-blue-200 mb-8 text-lg">Build your next landing page fast & easy</p>
+            <div class="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-4">
+                <button class="bg-white text-blue-600 px-8 py-3 rounded-md font-semibold hover:bg-gray-200 transition duration-300 ease-in-out transform hover:scale-105">Watch free tutorials</button>
+                <button class="bg-gray-800 text-white px-8 py-3 rounded-md font-semibold hover:bg-gray-700 transition duration-300 ease-in-out transform hover:scale-105">Get Started Now ></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- அடிக்குறிப்புப் பகுதி -->
+    <footer class="bg-black text-gray-400 py-6 text-center rounded-t-xl animate-fadeInUp">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center px-4 space-y-2 md:space-y-0">
+            <p>&copy; Copyright 2022, All Rights Reserved</p>
+            <div class="flex space-x-4">
+                <a href="#" class="hover:text-white transition duration-300 ease-in-out">Support</a>
+                <a href="#" class="hover:text-white transition duration-300 ease-in-out">Terms & Conditions</a>
+                <a href="#" class="hover:text-white transition duration-300 ease-in-out">Privacy Policy</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
